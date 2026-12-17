@@ -85,18 +85,6 @@ KNOWN_FAILURES = {
         (search, None): ("evidence", "ep_log_evidence_without_factor_evidence")
         for search in ("Emcee", "Zeus", "BlackJAXNUTS")
     },
-    **{
-        (search, None): ("refused", "ep_accepts_maximum_likelihood_searches")
-        for search in (
-            "Drawer",
-            "BFGS",
-            "LBFGS",
-            "MultiStartAdam",
-            "MultiStartADABelief",
-            "MultiStartLion",
-            "MultiStartProdigy",
-        )
-    },
     ("Laplace moments", "TruncatedGaussian"): (
         "evidence",
         "ep_moments_inner_transform_jacobian",
