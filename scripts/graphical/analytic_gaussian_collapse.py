@@ -121,8 +121,8 @@ PATHOLOGICAL verdict is a regression.
 The hierarchical factors here still run the mode path, for the three-outer-variable reason above.
 That is why the 0.5 std_ref scatter check is reported, not gated. The proposed library change is
 to promote only scale variables to outer variables, not every variable with a finite limit. It is
-filed as the second item of PyAutoMind
-`draft/bug/autofit/ep_moments_loggaussian_transformed_scatter.md`. Once it lands, set
+filed as PyAutoMind
+`draft/bug/autofit/ep_moments_truncation_limit_outer_variables.md`. Once it lands, set
 `SCATTER_CHECK_GATES = True`.
 
 """
