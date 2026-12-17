@@ -29,8 +29,8 @@ written for. Before PyAutoFit#1862, Emcee, Zeus and Nautilus ignored the message
 Uniform prior the shared mean was 0.4 widths out and the log evidence more than 9. Do not loosen a tolerance to
 make a cell pass; give the search a larger budget.
 
-Every cell writes to its own temporary output folder. EP names a factor's folder by the factor alone, so in a
-shared folder a cell would return the results of another search or prior (`ep_restores_another_models_results`).
+Every cell writes to its own temporary output folder, so that it cannot reload the results of another
+(PyAutoFit#1870).
 
 `KNOWN_FAILURES` lists what is wrong today with its PyAutoMind bug prompt. A known failure that starts to pass
 fails the script, so the fix has to remove the entry.

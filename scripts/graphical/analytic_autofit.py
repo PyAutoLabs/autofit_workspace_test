@@ -60,8 +60,9 @@ __EP diagnostics__
 
 `ep_flag_summary(name)` tallies the `StatusFlag`s of `ep_history.csv` per factor kind and
 `ep_diagnostics_text(name)` returns the library's `ep_diagnostics.results` (mean-field summary plus
-its scale-collapse / stale-factor warnings); both read the run's `output_dir(name)`, resolved through
-`af.DirectoryPaths` so it follows the library's layout `output/[test_mode/]graphical/<name>/<id>/`. A variable whose factors never record SUCCESS is still at its starting prior.
+its scale-collapse / stale-factor warnings); both read the one run under `output_dir(name)`, resolved
+through `af.DirectoryPaths` so it follows the library's layout
+`output/[test_mode/]graphical/<name>/<id>/`. A variable whose factors never record SUCCESS is still at its starting prior.
 """
 
 import csv
@@ -138,11 +139,16 @@ def build_factor_graph(sim, drawn_prior_factory, hf_kwargs):
 
 def output_dir(name):
     """
-    The directory an EP run named `name` writes to, resolved through `af.DirectoryPaths` itself so it
-    follows the library's layout (`output/graphical/<name>/<identifier>/`, with a `test_mode` segment
-    inserted after `output/` whenever `PYAUTO_TEST_MODE` is active).
+    The directory holding every EP run named `name`, resolved through `af.DirectoryPaths` itself so it
+    follows the library's layout (`output/graphical/<name>/`, with a `test_mode` segment inserted after
+    `output/` whenever `PYAUTO_TEST_MODE` is active). A run writes to `<identifier>/` inside it. The
+    identifier depends on the whole fit, so it is not known here; search with `rglob`.
     """
-    return Path(af.DirectoryPaths(path_prefix=Path("graphical"), name=name).output_path)
+    return Path(
+        af.DirectoryPaths(
+            path_prefix=Path("graphical"), name=name, is_identifier_in_paths=False
+        ).output_path
+    )
 
 
 def run_autofit_ep(
@@ -161,7 +167,7 @@ def run_autofit_ep(
     variable; `"mode"` is the library default Laplace projection, whose tilted density in sigma has no
     interior mode on this benchmark (autofit/graphical/README.md section 3.5).
     """
-    shutil.rmtree(output_dir(name).parent, ignore_errors=True)
+    shutil.rmtree(output_dir(name), ignore_errors=True)
     np.random.seed(seed)
     kwargs = dict(updater=updater) if updater is not None else {}
     return factor_graph.optimise(
@@ -209,7 +215,7 @@ def run_joint_fit(factor_graph, name, seed=0, **kwargs):
     removed first: resuming a completed run loads a samples summary rather than the samples the parity
     needs. The search-level `seed` seeds the initializer's live points and dynesty's `rstate`.
     """
-    shutil.rmtree(output_dir(name).parent, ignore_errors=True)
+    shutil.rmtree(output_dir(name), ignore_errors=True)
     random.seed(seed)
     np.random.seed(seed)
     search = af.DynestyStatic(path_prefix="graphical", name=name, seed=seed, **kwargs)
