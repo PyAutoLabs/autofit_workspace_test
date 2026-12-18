@@ -77,17 +77,18 @@ The minimal EP passes every cell of every family again. Autofit EP (PARITY: FAIL
 #1498 verdict: LIBRARY FINDING, not the #1498 fingerprint -- minimal EP 1.8164 +/- 0.3716 matches the
 closed form while autofit EP matches neither it (a 4.017) nor the no-Jacobian reference (a 3.502).
 
-__Status__
+__What the moments run shows after PyAutoFit#1876 (seed 0, 2026-12-17)__
 
-Parked NEEDS_FIX in `config/build/no_run.yaml` (reason re-dated 2026-09-30). The moments projection
-(PyAutoFit#1654 / #1656) cures the gaussian and truncated families, but it drifts the log-space
-(`LogGaussianPrior`, `TransformedMessage`) scatter upward -- log sigma 3.28 against the mode path's
-1.53 and the closed form's 1.83. The suspected cause is a Jacobian counted twice for the
-`TransformedMessage` outer axis of the moments quadrature, plus the prior factor's physical density
-set against a base-space cavity. It is filed as PyAutoMind
-`draft/bug/autofit/ep_moments_loggaussian_transformed_scatter.md`. The script stays
-exit-1-on-fail as the regression check that turns green with that fix; rows and tolerances are
-unchanged.
+Autofit EP passes every cell of every family (PARITY: PASS, 48/48):
+
+    gaussian       16/16 PASS: sigma 6.3079 +/- 2.5678 (a 0.090, b 0.109)
+    truncated      16/16 PASS: sigma 6.3584 +/- 2.5045 (a 0.072, b 0.131)
+    loggaussian    16/16 PASS: log sigma 1.8161 +/- 0.3716 vs closed form 1.8338 +/- 0.3608 (a 0.049,
+                   b 0.030), and the minimal EP's 1.8164 +/- 0.3716; E[sigma] 6.59
+
+#1498 verdict: NOT reproduced. Two faults had caused the drift. The quadrature over a log-space scatter
+counted a Jacobian the base-space messages already carry (fixed by #1876), and the prior factor's
+physical density was set against a base-space cavity (fixed by #1861).
 
 """
 
