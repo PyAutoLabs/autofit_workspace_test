@@ -149,12 +149,10 @@ Each `AnalysisFactor` is also given a `name`, corresponding to the name of the d
 to name the folders containing the results in the output directory.
 """
 search = af.DynestyStatic(
-    nlive=300,
-    dlogz=1e-4,
+    nlive=50,
+    dlogz=0.5,
     sample="rwalk",
     walks=10,
-    maxcall=1000,
-    maxiter=1000,
 )
 
 analysis_factor_list = []
