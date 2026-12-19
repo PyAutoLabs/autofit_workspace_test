@@ -80,12 +80,7 @@ PRIORS = {
 LIKELIHOODS = ((1.6, 0.2), (1.2, 0.4), (1.5, 0.6))
 
 #: (search, prior family or None for all): (the check that fails, its PyAutoMind bug prompt).
-KNOWN_FAILURES = {
-    ("Laplace moments", "TruncatedGaussian"): (
-        "evidence",
-        "ep_moments_inner_transform_jacobian",
-    ),
-}
+KNOWN_FAILURES = {}
 
 
 class SharedGaussian(af.Analysis):
