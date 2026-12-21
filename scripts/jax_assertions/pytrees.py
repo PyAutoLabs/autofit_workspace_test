@@ -7,11 +7,12 @@ PyAutoFit's ``Prior``, ``Model``, ``Collection``, and ``ModelInstance`` types
 so that flatten/unflatten roundtrips preserve identity (``id``), bounds, and
 nested structure.
 
-The test pattern manually pulls the ``flatten_func`` / ``unflatten_func`` out
-of ``jax._src.tree_util._registry`` and round-trips an instance — testing
-the legacy direct-registration path used before
+The test pattern registers the classes directly and round-trips an instance
+through the public ``jax.tree_util.tree_flatten`` / ``tree_unflatten`` API,
+asserting the object flattens as a registered node rather than a bare leaf —
+testing the legacy direct-registration path used before
 ``autofit.jax.enable_pytrees()`` existed (see ``enable_pytrees.py`` for the
-public API path).
+``enable_pytrees()`` path).
 
 Previously: ``test_autofit/jax/test_pytrees.py``.
 
@@ -43,9 +44,9 @@ ModelInstance = register_pytree_node_class(af.ModelInstance)
 
 def recreate(o):
     """jax-pytree-roundtrip helper inlined from the original test fixture."""
-    flatten_func, unflatten_func = jax._src.tree_util._registry[type(o)]
-    children, aux_data = flatten_func(o)
-    return unflatten_func(aux_data, children)
+    leaves, treedef = jax.tree_util.tree_flatten(o)
+    assert not jax.tree_util.treedef_is_leaf(treedef), type(o)
+    return jax.tree_util.tree_unflatten(treedef, leaves)
 
 
 # Original fixture monkeypatched af.example.model.np = jnp via autouse.
