@@ -53,7 +53,7 @@ leg-B sigma cell passed or failed on sampler noise: in six unseeded runs on 2026
 exited 1 twice, with the EP column green both times. The one miss inspected was sigma
 6.2453 +/- 2.5735, a 0.111 against 0.10.
 
-`DynestyStatic` at the `ep_parity.py` budget (nlive 50, rwalk, maxcall 3000) stops on `maxcall` far
+`DynestyStatic` with a small capped budget (nlive 50, rwalk, maxcall 3000) stops on `maxcall` far
 from convergence on this 6/7-parameter joint model (a = 2.5). Each likelihood call costs ~5 ms (the
 hierarchical `GaussianPrior` distribution is instantiated per call), so the budget is set by the
 number of calls: `sample="unif"` with `bound="multi", bootstrap=0` converges in ~7-10k calls per
