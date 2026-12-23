@@ -148,8 +148,17 @@ factor_graph = af.FactorGraphModel(*analysis_factor_list)
 """
 __(a) Joint Fit__
 
-Fit the `global_prior_model` of the factor graph with a small `DynestyStatic` budget, following
-`graphical/simultaneous.py`. Parity tolerances below are loose, so the budget is kept small for speed.
+Fit the `global_prior_model` of the factor graph with a small `DynestyStatic` search, set up like the one
+in `graphical/simultaneous.py` but run to convergence.
+
+With real searches it has no `maxcall` / `maxiter` cap and stops on `dlogz`. The parity assertions below
+scale with the joint sigma, and a search truncated before convergence gives a meaningless one: usually far
+too wide (about 5 instead of ~0.08), so the assertions pass without testing anything, and occasionally far
+too narrow, so they fail on noise. Under `PYAUTO_TEST_MODE=2` the sampler is skipped and the joint result is
+a placeholder, so only the EP fit is tested.
+
+The `seed` makes the result the same on every run; it needs `number_of_cores=1`, because a multiprocessing
+pool draws the samples in a varying order.
 
 Any previous output of this search is removed first: resuming a completed run loads a samples summary
 whose `errors_at_sigma` are zero, which would invalidate the sigma-based parity assertions below.
@@ -164,8 +173,9 @@ search = af.DynestyStatic(
     nlive=50,
     sample="rwalk",
     walks=10,
-    maxcall=3000,
-    maxiter=3000,
+    dlogz=0.5,
+    seed=0,
+    number_of_cores=1,
 )
 
 joint_result = search.fit(model=factor_graph.global_prior_model, analysis=factor_graph)
