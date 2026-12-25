@@ -20,12 +20,14 @@ analysis factors are exactly Gaussian in x_i, so the per-dataset likelihood is r
 sampler.
 
 What `projection="moments"` reaches on this configuration: every variable here carries a truncated
-prior, and the moments path makes every finite-limit variable an outer quadrature variable. Each
-`HierarchicalFactor` therefore has three (mu, sigma, x_i), more than `moment_max_outer=2`, so its
-updates fall back to the mode (Laplace) projection -- 62 of 62 hierarchical calls in an instrumented
-run on 2026-09-30. The dataset and prior factors (one outer variable each) take the moments path.
-Raising `moment_max_outer` to 3 is not a way out: at `n_quadrature=16` the five seeds took 25-40 s
-each and four ended STALE, and at 32 nodes two seeds did not finish in 10 minutes.
+prior. In a `HierarchicalFactor` the scatter is always an outer quadrature variable; mu and x_i are
+outer only while a limit is near, that is while more than 1e-6 of the cavity lies beyond it. x_i is at
+least 16 std from its limits and mu starts 5 std away, so with one exception the scatter is the only
+outer variable. The exception is seed 3's second update, where the mu cavity (61.3 +/- 8.9) is 4.4 std
+from 100: its rule has 64 x 64 nodes and takes ~26 s against ~0.8 s for the others.
+
+Before the library took distant limits into account, all three were outer variables. That is more than
+`moment_max_outer=2`, so every hierarchical update fell back to the mode (Laplace) projection.
 
 __Reference__
 
@@ -62,16 +64,16 @@ on the scatter). After each run the library's own `ep_diagnostics.results` is re
 with the `ep_history.csv` status-flag tally and its per-variable `reverted_variables` tally for the
 scatter.
 
-__Scatter check (reported, not yet gating)__
+__Scatter check__
 
 Per seed the script also prints |E_EP[sigma] - E_ref[sigma]| / std_ref against 0.5, the accuracy
-the moments projection is built to reach. It joins the seed verdict when `SCATTER_CHECK_GATES` is
-True, which waits until the hierarchical factors of this configuration reach the moments path.
+the moments projection is built to reach. It is part of the seed verdict while
+`SCATTER_CHECK_GATES` is True.
 
 __Acceptance (issue #91: "sigma inside [q05, q95] or documented collapse")__
 
 A seed passes if E_EP[sigma] is a posterior (at least one hierarchical-factor SUCCESS) lying inside
-the closed-form [q05, q95], or if the run is a collapse (PATHOLOGICAL / BIASED-TIGHT / STALE) that the
+the closed-form [q05, q95] and within the scatter check, or if the run is a collapse (PATHOLOGICAL / BIASED-TIGHT / STALE) that the
 library itself documents with a scale-collapse or stale-factor warning in `ep_diagnostics.results`. A
 silent collapse -- outside the interval, or a stale prior, with no library warning -- fails. The
 script ends `COLLAPSE CONFIG: PASS|FAIL (k/n seeds)` and exits 1 on failure; the per-seed table is
@@ -113,17 +115,23 @@ COLLAPSE CONFIG: PASS (5/5 seeds). The scatter is within 0.5 std_ref on 4/5 seed
 its hierarchical factors end BAD_PROJECTION=8 FAILURE=1 SUCCESS=1, the mode-path fallback described
 above.
 
+__What the same run shows once distant limits need no quadrature (2026-12-22, on PyAutoFit 595baaab2; 82 s)__
+
+    seed 0   RECOVER         6.22 +/- 2.56  (closed form 6.57 +/- 2.88, [2.98, 12.15]); scatter 0.120 std_ref
+    seed 1   RECOVER        10.31 +/- 2.80  (closed form 10.46, [6.26, 15.99]); scatter 0.048 std_ref
+    seed 2   RECOVER        12.83 +/- 2.56  (closed form 13.57, [9.22, 18.94]); scatter 0.248 std_ref
+    seed 3   RECOVER        14.49 +/- 2.82  (closed form 14.35, [10.00, 19.65]); scatter 0.047 std_ref
+    seed 4   RECOVER        12.11 +/- 2.90  (closed form 12.48, [8.17, 17.89]); scatter 0.122 std_ref
+
+COLLAPSE CONFIG: PASS (5/5 seeds) with the scatter check gating.
+
 __Status__
 
 Curated into the smoke gate since 2026-09-02: every seed reads RECOVER, and a SILENT, STALE or
 PATHOLOGICAL verdict is a regression.
 
-The hierarchical factors here still run the mode path, for the three-outer-variable reason above.
-That is why the 0.5 std_ref scatter check is reported, not gated. The proposed library change is
-to promote only scale variables to outer variables, not every variable with a finite limit. It is
-filed as PyAutoMind
-`draft/bug/autofit/ep_moments_truncation_limit_outer_variables.md`. Once it lands, set
-`SCATTER_CHECK_GATES = True`.
+The 0.5 std_ref scatter check gates since 2026-12-22. It needs a PyAutoFit whose moments path takes
+a variable with distant limits as an inner one; an older library fails seed 0.
 
 """
 
@@ -161,10 +169,9 @@ GUARD_MEAN_FRACTION = 0.2
 GUARD_RELATIVE_ERROR = 0.5
 
 # The moments-projection accuracy check: |E_EP[sigma] - E_ref[sigma]| <= 0.5 std_ref per seed. It is
-# printed on every seed; it joins the seed verdict only when SCATTER_CHECK_GATES is True (see the
-# `__Status__` paragraph for why it is reported but not gated yet).
+# printed on every seed; it joins the seed verdict when SCATTER_CHECK_GATES is True.
 SCATTER_CHECK_STD = 0.5
-SCATTER_CHECK_GATES = False
+SCATTER_CHECK_GATES = True
 
 
 def scatter_reverted_rows(name, variable_name):
