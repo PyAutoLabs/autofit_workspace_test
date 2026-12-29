@@ -2,8 +2,6 @@
 Integration Test: EP With an Exact Linear Factor (IC50)
 =======================================================
 
-ENV: real_search
-
 Dose-response curves of several compounds, whose log IC50s follow a linear regression on known descriptors
 of the compounds:
 
@@ -32,6 +30,10 @@ __What It Asserts__
    on average here.
  - The sampler agrees with the numerical integration within its own errors.
  - Every update succeeded.
+
+__Env__
+
+ENV: real_search
 """
 
 import csv
